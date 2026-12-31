@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+__pycache__/
+*.pyc
+.venv/
+.venvs
+.env
+.env.local
+data/
+*.db
+.pytest_cache/
+.ruff_cache/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+frontend/public/pdfjs/

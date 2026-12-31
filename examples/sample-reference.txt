@@ -1,0 +1,17 @@
+River Water Quality Survey
+Volunteers collected water samples at five stations along the river between April and September. Each sample was tested on the same day for temperature, acidity and dissolved oxygen.
+Main findings
+Temperature rose steadily from the first station to the last.
+Dissolved oxygen stayed above 7 mg/L at four of the five stations.
+Station E needs a second visit before the final report.
+Measurements
+Station Samples Temperature (C) pH Oxygen (mg/L)
+A 12 14.2 7.4 9.1
+B 12 15.0 7.3 8.8
+C 11 15.9 7.5 8.2
+D 12 16.7 7.6 7.5
+E 9 18.1 7.9 6.3
+Method
+All instruments were calibrated in the morning. Readings were taken twice and averaged. When two readings differed by more than five percent, a third reading was added.
+Next steps
+The team will repeat the survey next year and add two stations near the harbour.

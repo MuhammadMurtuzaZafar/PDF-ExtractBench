@@ -1,0 +1,13 @@
+line-length = 100
+target-version = "py311"
+exclude = ["frontend", "backend/migrations/versions"]
+
+[lint.isort]
+known-first-party = ["app", "pdfbench_worker"]
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "SIM105", "B905", "RUF012"]
+
+[format]
+exclude = ["*.py"]

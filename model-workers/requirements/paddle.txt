@@ -1,0 +1,6 @@
+paddleocr>=3.3,<4
+# 3.3 crashes on CPUs with oneDNN: "ConvertPirAttribute2RuntimeAttribute not support".
+# NVIDIA GPU: replace paddlepaddle with paddlepaddle-gpu, see docs/deploy-worker.md
+paddlepaddle>=3.2,<3.3
+pypdfium2>=5,<6
+pillow>=10
