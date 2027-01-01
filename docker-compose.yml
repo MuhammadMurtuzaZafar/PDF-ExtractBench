@@ -1,0 +1,135 @@
+# The whole platform on one machine: docker compose up --build
+# Settings come from .env. See .env.example.
+name: pdf-extractbench
+
+x-backend-env: &backend-env
+  DATABASE_URL: ${DATABASE_URL:-postgresql://pdfbench:${POSTGRES_PASSWORD:-pdfbench}@postgres:5432/pdfbench}
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  QUEUE_BACKEND: celery
+  STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+  STORAGE_DIR: /data/storage
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_PREFIX: ${S3_PREFIX:-}
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+  S3_REGION: ${S3_REGION:-}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  ENABLED_MODELS: ${ENABLED_MODELS:-}
+  MODEL_TIMEOUT_SECONDS: ${MODEL_TIMEOUT_SECONDS:-600}
+
+x-hardening: &hardening
+  restart: unless-stopped
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pdfbench
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pdfbench}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pdfbench"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis:/data"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  api:
+    <<: *hardening
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      <<: *backend-env
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      CORS_ORIGIN_REGEX: ${CORS_ORIGIN_REGEX:-}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
+      CLIENT_HASH_SECRET: ${CLIENT_HASH_SECRET:-}
+      MAX_PAGES: ${MAX_PAGES:-20}
+      MAX_DOCUMENT_PAGES: ${MAX_DOCUMENT_PAGES:-1000}
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-25}
+      MAX_MODELS_PER_RUN: ${MAX_MODELS_PER_RUN:-6}
+      MAX_QUEUED_RUNS: ${MAX_QUEUED_RUNS:-20}
+      MAX_ACTIVE_RUNS_PER_CLIENT: ${MAX_ACTIVE_RUNS_PER_CLIENT:-2}
+      MAX_IMAGE_DPI: ${MAX_IMAGE_DPI:-300}
+      UPLOAD_RATE_PER_HOUR: ${UPLOAD_RATE_PER_HOUR:-30}
+      RUN_RATE_PER_HOUR: ${RUN_RATE_PER_HOUR:-30}
+      RETENTION_HOURS: ${RETENTION_HOURS:-24}
+    volumes: ["storage:/data/storage"]
+    ports: ["${API_PORT:-8000}:8000"]
+    networks: [internal, public]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: model-workers/Dockerfile
+      args:
+        MODEL_ENVS: ${MODEL_ENVS:-light rapidocr marker}
+    environment:
+      <<: *backend-env
+      WORKER_NAME: ${WORKER_NAME:-default}
+      BENCHMARK_DEVICE: ${BENCHMARK_DEVICE:-auto}
+      MODEL_MAX_RAM_MB: ${MODEL_MAX_RAM_MB:-0}
+      MODEL_CPU_THREADS: ${MODEL_CPU_THREADS:-0}
+    volumes: ["storage:/data/storage", "models:/models"]
+    pids_limit: 1024
+    shm_size: 1gb
+    # No route to the internet, so a hostile PDF has nowhere to send anything.
+    networks: [internal]
+    depends_on:
+      api: { condition: service_healthy }
+
+  # Downloads model files. Run it once per model family:
+  #   docker compose run --rm model-setup docling
+  model-setup:
+    build:
+      context: .
+      dockerfile: model-workers/Dockerfile
+      args:
+        MODEL_ENVS: ${MODEL_ENVS:-light rapidocr marker}
+    profiles: [setup]
+    entrypoint: ["python", "-m", "pdfbench_worker.runtime.setup", "--weights-only"]
+    environment:
+      BENCHMARK_DEVICE: ${BENCHMARK_DEVICE:-auto}
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes: ["models:/models"]
+    shm_size: 1gb
+    networks: [public]
+
+  frontend:
+    <<: *hardening
+    build:
+      context: frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    ports: ["${WEB_PORT:-3000}:3000"]
+    networks: [internal, public]
+    depends_on: [api]
+
+networks:
+  internal: { internal: true }
+  public: {}
+
+volumes:
+  postgres: {}
+  redis: {}
+  storage: {}
+  models: {}

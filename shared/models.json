@@ -1,0 +1,278 @@
+{
+  "modes": {
+    "text": {
+      "label": "PDF to Text",
+      "description": "Plain text from every page",
+      "formats": [
+        "txt",
+        "md",
+        "json"
+      ]
+    },
+    "markdown": {
+      "label": "PDF to Markdown",
+      "description": "Headings, lists and tables kept",
+      "formats": [
+        "md"
+      ]
+    },
+    "json": {
+      "label": "PDF to JSON",
+      "description": "Text blocks, tables and positions",
+      "formats": [
+        "json"
+      ]
+    },
+    "tables": {
+      "label": "PDF to Tables",
+      "description": "Rows and columns as CSV",
+      "formats": [
+        "csv",
+        "json",
+        "md"
+      ]
+    },
+    "images": {
+      "label": "PDF to Images",
+      "description": "Each page as a picture",
+      "formats": [
+        "png",
+        "jpeg"
+      ]
+    },
+    "ocr": {
+      "label": "OCR",
+      "description": "Text in scans, images and diagrams",
+      "formats": [
+        "txt",
+        "md",
+        "json"
+      ]
+    },
+    "structured": {
+      "label": "Everything",
+      "description": "Text, tables, images and diagrams",
+      "formats": [
+        "json",
+        "md",
+        "txt",
+        "csv",
+        "png"
+      ]
+    }
+  },
+  "document_types": [
+    "unspecified",
+    "report",
+    "invoice",
+    "academic paper",
+    "form",
+    "book",
+    "contract",
+    "slides",
+    "other"
+  ],
+  "models": [
+    {
+      "id": "pymupdf",
+      "name": "PyMuPDF",
+      "vendor": "Artifex",
+      "description": "Reads the text already stored inside the PDF. Very fast, but cannot read scanned pages.",
+      "env": "light",
+      "modes": [
+        "text",
+        "markdown",
+        "json",
+        "tables",
+        "images",
+        "structured"
+      ],
+      "license": "AGPL-3.0 or commercial",
+      "license_note": "Installed as a separate optional environment. Check the AGPL terms before offering it as a service.",
+      "cpu": true,
+      "gpu": false,
+      "tags": [
+        "lightweight"
+      ],
+      "hardware": "Any CPU",
+      "expected_ram": "Under 0.5 GB",
+      "model_size": "No model weights",
+      "url": "https://github.com/pymupdf/PyMuPDF",
+      "note": null
+    },
+    {
+      "id": "pdfplumber",
+      "name": "pdfplumber",
+      "vendor": "Jeremy Singer-Vine",
+      "description": "Reads stored text and finds tables from ruling lines and alignment. Cannot read scanned pages.",
+      "env": "light",
+      "modes": [
+        "text",
+        "json",
+        "tables"
+      ],
+      "license": "MIT",
+      "license_note": null,
+      "cpu": true,
+      "gpu": false,
+      "tags": [
+        "lightweight"
+      ],
+      "hardware": "Any CPU",
+      "expected_ram": "Under 0.1 GB",
+      "model_size": "No model weights",
+      "url": "https://github.com/jsvine/pdfplumber",
+      "note": null
+    },
+    {
+      "id": "pypdfium2",
+      "name": "PDFium",
+      "vendor": "Google / pypdfium2",
+      "description": "The PDF engine used in Chrome. Fast text extraction and page rendering. Cannot read scanned pages.",
+      "env": "light",
+      "modes": [
+        "text",
+        "images"
+      ],
+      "license": "BSD-3-Clause / Apache-2.0",
+      "license_note": null,
+      "cpu": true,
+      "gpu": false,
+      "tags": [
+        "lightweight"
+      ],
+      "hardware": "Any CPU",
+      "expected_ram": "Under 0.1 GB",
+      "model_size": "No model weights",
+      "url": "https://github.com/pypdfium2-team/pypdfium2",
+      "note": null
+    },
+    {
+      "id": "marker",
+      "name": "Marker",
+      "vendor": "Datalab",
+      "description": "Converts PDFs to clean Markdown with tables and headings. Also reads scans and text in diagrams, and is quick on a CPU.",
+      "env": "marker",
+      "modes": [
+        "text",
+        "markdown",
+        "json",
+        "tables",
+        "ocr",
+        "structured"
+      ],
+      "license": "Apache-2.0 code, OpenRAIL-M weights",
+      "license_note": "The weights are free for research, personal use and small companies. Larger commercial use needs a licence.",
+      "cpu": true,
+      "gpu": true,
+      "tags": [
+        "high-accuracy"
+      ],
+      "hardware": "CPU, GPU optional",
+      "expected_ram": "About 0.7 GB",
+      "model_size": "About 125 MB, downloaded once at setup",
+      "url": "https://github.com/datalab-to/marker",
+      "note": null
+    },
+    {
+      "id": "rapidocr",
+      "name": "RapidOCR",
+      "vendor": "RapidAI",
+      "description": "PaddleOCR's compact models, converted to ONNX. Reads text in scans, images and diagrams quickly.",
+      "env": "rapidocr",
+      "modes": [
+        "ocr",
+        "text",
+        "json"
+      ],
+      "license": "Apache-2.0",
+      "license_note": null,
+      "cpu": true,
+      "gpu": false,
+      "tags": [
+        "lightweight",
+        "high-accuracy"
+      ],
+      "hardware": "Any modern CPU",
+      "expected_ram": "About 0.7 GB",
+      "model_size": "About 30 MB, bundled",
+      "url": "https://github.com/RapidAI/RapidOCR",
+      "note": null
+    },
+    {
+      "id": "tesseract",
+      "name": "Tesseract OCR",
+      "vendor": "Tesseract OCR project",
+      "description": "The classic open-source OCR engine. Reads scans, and most text in images and diagrams.",
+      "env": "light",
+      "modes": [
+        "ocr",
+        "text",
+        "json"
+      ],
+      "license": "Apache-2.0",
+      "license_note": null,
+      "cpu": true,
+      "gpu": false,
+      "tags": [
+        "lightweight"
+      ],
+      "hardware": "Any CPU",
+      "expected_ram": "About 0.3 GB",
+      "model_size": "Language data installed with the engine",
+      "url": "https://github.com/tesseract-ocr/tesseract",
+      "note": null
+    },
+    {
+      "id": "docling",
+      "name": "Docling",
+      "vendor": "IBM / Docling project",
+      "description": "Understands page layout, tables and reading order. Reads digital and scanned PDFs, and tells what kind of diagram or image it found.",
+      "env": "docling",
+      "modes": [
+        "text",
+        "markdown",
+        "json",
+        "tables",
+        "ocr",
+        "structured"
+      ],
+      "license": "MIT",
+      "license_note": null,
+      "cpu": true,
+      "gpu": true,
+      "tags": [
+        "high-accuracy"
+      ],
+      "hardware": "CPU, GPU optional",
+      "expected_ram": "About 2 GB",
+      "model_size": "About 550 MB, downloaded once at setup",
+      "url": "https://github.com/docling-project/docling",
+      "note": null
+    },
+    {
+      "id": "paddleocr",
+      "name": "PaddleOCR",
+      "vendor": "PaddlePaddle",
+      "description": "Reads printed text in scans, images and diagrams, in many languages. The slowest model here.",
+      "env": "paddle",
+      "modes": [
+        "ocr",
+        "text",
+        "json"
+      ],
+      "license": "Apache-2.0",
+      "license_note": null,
+      "cpu": true,
+      "gpu": true,
+      "tags": [
+        "high-accuracy"
+      ],
+      "hardware": "CPU, NVIDIA GPU optional",
+      "expected_ram": "About 2.5 GB",
+      "model_size": "About 135 MB, downloaded once at setup",
+      "url": "https://github.com/PaddlePaddle/PaddleOCR",
+      "note": null
+    }
+  ]
+}

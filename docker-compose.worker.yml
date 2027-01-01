@@ -1,0 +1,40 @@
+# Only a worker, for a separate CPU or GPU machine. Set DATABASE_URL, REDIS_URL and the S3_*
+# variables in .env so that it reaches the same database, queue and storage as the API.
+#   docker compose -f docker-compose.worker.yml up --build -d
+name: pdf-extractbench-worker
+
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: model-workers/Dockerfile
+      args:
+        MODEL_ENVS: ${MODEL_ENVS:-light rapidocr marker}
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 1024
+    shm_size: 1gb
+    env_file: .env
+    environment:
+      QUEUE_BACKEND: celery
+      STORAGE_BACKEND: s3
+    volumes: ["models:/models"]
+
+  model-setup:
+    build:
+      context: .
+      dockerfile: model-workers/Dockerfile
+      args:
+        MODEL_ENVS: ${MODEL_ENVS:-light rapidocr marker}
+    profiles: [setup]
+    entrypoint: ["python", "-m", "pdfbench_worker.runtime.setup", "--weights-only"]
+    environment:
+      BENCHMARK_DEVICE: ${BENCHMARK_DEVICE:-auto}
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes: ["models:/models"]
+    shm_size: 1gb
+
+volumes:
+  models: {}
