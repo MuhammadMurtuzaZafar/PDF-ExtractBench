@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const apiOrigin = new URL(api).origin;
+const apiOrigin = api && new URL(api).origin; // empty: the API shares the address of the site
 const dev = process.env.NODE_ENV === "development";
 
 const csp = [

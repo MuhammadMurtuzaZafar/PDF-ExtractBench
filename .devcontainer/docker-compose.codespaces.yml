@@ -1,0 +1,21 @@
+# One address for the site and the API, so a single forwarded port is all that has to be shared.
+services:
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes: ["./.devcontainer/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports: ["3000:3000"]
+    networks: [internal, public]
+    depends_on:
+      api: { condition: service_healthy }
+      worker: { condition: service_started }
+      frontend: { condition: service_started }
+
+  api:
+    ports: !reset []
+
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: ""
+    ports: !reset []

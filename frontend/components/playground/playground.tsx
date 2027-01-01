@@ -49,6 +49,13 @@ export function Playground() {
   const [recent, setRecent] = useState<RecentRun[]>([]);
 
   useEffect(() => setRecent(recentRuns().slice(0, 5)), []);
+  // After a server start the worker takes a few seconds to report its models.
+  const waiting = !!catalog && !catalog.workers.length && !setup.loading;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(setup.reload, 5000);
+    return () => clearTimeout(timer);
+  }, [waiting, setup.reload]);
   useEffect(() => {
     if (models) setSelected((old) => modelsForMode(models, old, mode));
   }, [models]); // only when the catalogue changes: changeMode handles a new mode

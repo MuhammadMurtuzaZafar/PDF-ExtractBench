@@ -18,7 +18,11 @@ No AI knowledge is needed to use it. Every number comes from a real run on your 
 
 ## Start it
 
-You need Docker with Compose.
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/MuhammadMurtuzaZafar/PDF-ExtractBench)
+
+The button runs everything in your browser, free within GitHub's monthly limits: [how it works](docs/codespaces.md).
+
+To run it on your own machine, you need Docker with Compose.
 
 ```bash
 git clone https://github.com/MuhammadMurtuzaZafar/PDF-ExtractBench.git
@@ -45,6 +49,7 @@ docker compose run --rm model-setup marker
 | [Models](docs/models.md) | What each model can do, how to add one, what has been tested |
 | [Methodology](docs/methodology.md) | How time, memory and accuracy are measured |
 | [Configuration](docs/configuration.md) | Limits, public and private setups |
+| [GitHub Codespaces](docs/codespaces.md) | Try it or share a demo without installing anything |
 | [Deploy the frontend to Vercel](docs/deploy-vercel.md) | Vercel settings and the backend connection |
 | [Deploy the backend and workers](docs/deploy-worker.md) | Servers, GPU workers, S3 storage |
 | [Security](docs/security.md) | Protections, and what they do not cover |
