@@ -3,6 +3,8 @@
     python -m pdfbench_worker.runtime.setup light rapidocr docling
     python -m pdfbench_worker.runtime.setup --weights-only docling
     python -m pdfbench_worker.runtime.setup --install-only light
+
+Each name is a model family or a single model. A name that is both means the single model.
 """
 
 import argparse
@@ -61,9 +63,9 @@ def download(model: dict) -> bool:
 
 def main() -> None:
     models = load_catalog()["models"]
-    environments = list(dict.fromkeys(m["env"] for m in models))
+    names = list(dict.fromkeys([m["env"] for m in models] + [m["id"] for m in models]))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("environments", nargs="+", choices=environments)
+    parser.add_argument("names", nargs="+", choices=names, metavar="name")
     only = parser.add_mutually_exclusive_group()
     only.add_argument("--install-only", action="store_true")
     only.add_argument("--weights-only", action="store_true")
@@ -71,11 +73,12 @@ def main() -> None:
     setup_logging()
     get_settings().model_timeout_seconds = max(get_settings().model_timeout_seconds, 3600)
     good = True
-    for env in args.environments:
+    for name in args.names:
+        chosen = [m for m in models if m["id"] == name] or [m for m in models if m["env"] == name]
         if not args.weights_only:
-            install(env)
+            install(chosen[0]["env"])
         if not args.install_only:
-            good = all([download(m) for m in models if m["env"] == env]) and good
+            good = all([download(m) for m in chosen]) and good
     sys.exit(0 if good else 1)
 
 

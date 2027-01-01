@@ -13,6 +13,7 @@ ADAPTERS: dict[str, type[Adapter]] = {
         ocr.RapidOcr,
         ocr.PaddleOcr,
         documents.Docling,
+        documents.DoclingVision,
         documents.Marker,
     )
 }

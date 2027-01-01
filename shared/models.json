@@ -251,6 +251,28 @@
       "note": null
     },
     {
+      "id": "docling-vision",
+      "name": "Docling + Qwen3-VL",
+      "vendor": "IBM / Docling project, Alibaba Qwen",
+      "description": "Docling, plus a small vision model that describes each image, chart and diagram in a sentence or two. Slower than Docling alone.",
+      "env": "docling",
+      "modes": [
+        "structured"
+      ],
+      "license": "MIT code, Apache-2.0 weights",
+      "license_note": null,
+      "cpu": true,
+      "gpu": true,
+      "tags": [
+        "high-accuracy"
+      ],
+      "hardware": "CPU, GPU optional",
+      "expected_ram": "About 6 GB",
+      "model_size": "About 4.8 GB, downloaded once at setup",
+      "url": "https://github.com/docling-project/docling",
+      "note": null
+    },
+    {
       "id": "paddleocr",
       "name": "PaddleOCR",
       "vendor": "PaddlePaddle",

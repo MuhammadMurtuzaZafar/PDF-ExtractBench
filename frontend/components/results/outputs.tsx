@@ -97,6 +97,12 @@ function Images({ run, model, artifacts }: { run: Run; model: string; artifacts:
             {artifact.name.split("/").pop()} ({bytes(artifact.size)})
           </a>
           {artifact.label && <p className="text-sm">Recognised as: {artifact.label}</p>}
+          {artifact.description && (
+            <div className="text-sm">
+              <p className="break-words">{artifact.description}</p>
+              <p className="text-muted-foreground">Description written by AI. It may be wrong.</p>
+            </div>
+          )}
           {artifact.text && (
             <details className="text-sm" open>
               <summary className="cursor-pointer py-1 font-medium">Text in this image</summary>

@@ -9,8 +9,8 @@ No AI knowledge is needed to use it. Every number comes from a real run on your 
 ## What it does
 
 - **Extracts** text, Markdown, JSON, tables, page images, OCR text, or everything at once.
-- **Compares** 8 models that run well on an ordinary CPU: PyMuPDF, pdfplumber, PDFium, Marker, Tesseract, RapidOCR, Docling and PaddleOCR.
-- **Reads** scans, and the words inside images and diagrams. Docling also tells what kind of picture it found, such as a flow chart.
+- **Compares** 9 choices that run on an ordinary CPU: PyMuPDF, pdfplumber, PDFium, Marker, Tesseract, RapidOCR, Docling, Docling with Qwen3-VL, and PaddleOCR.
+- **Reads** scans, and the words inside images and diagrams. Docling also tells what kind of picture it found, such as a flow chart, and can describe it with a small vision model.
 - **Measures** loading and processing time, RAM, CPU, GPU and VRAM, output size, and accuracy against a reference file.
 - **Shows** the original PDF beside any model's output, and up to three columns at once.
 - **Downloads** every output, plus a benchmark report as Markdown, JSON or ZIP.
@@ -47,6 +47,7 @@ docker compose run --rm model-setup marker
 | [Configuration](docs/configuration.md) | Limits, public and private setups |
 | [Deploy the frontend to Vercel](docs/deploy-vercel.md) | Vercel settings and the backend connection |
 | [Deploy the backend and workers](docs/deploy-worker.md) | Servers, GPU workers, S3 storage |
+| [Run it for free](docs/deploy-free.md) | Free hosting options and their limits |
 | [Security](docs/security.md) | Protections, and what they do not cover |
 | [Contributing](CONTRIBUTING.md) | Development without Docker, tests |
 

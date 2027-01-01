@@ -80,6 +80,7 @@ export interface Artifact {
   /** For images, from models that recognise them: the kind of image, and the words in it. */
   label?: string;
   text?: string;
+  description?: string;
 }
 
 export interface Sample {

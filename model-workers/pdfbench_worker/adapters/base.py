@@ -27,7 +27,8 @@ class Page:
 class Extraction:
     pages: list[Page] = field(default_factory=list)
     tables: list[dict] = field(default_factory=list)  # {"page": int, "rows": [[str]]}
-    # {"page": int, "file": str}, and if the model knows them "label" (kind of image) and "text"
+    # {"page": int, "file": str}, and if the model knows them "label" (kind of image), "text"
+    # (words in it) and "description"
     images: list[dict] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
