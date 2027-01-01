@@ -141,3 +141,19 @@ def test_model_processes_get_no_credentials(monkeypatch, tmp_path):
     env = model_env("cpu", tmp_path)
     assert not {"DATABASE_URL", "REDIS_URL", "AWS_SECRET_ACCESS_KEY"} & set(env)
     assert get_settings().database_url not in env.values()
+
+
+def test_image_descriptions_reach_the_files(tmp_path):
+    from pdfbench_worker.extraction.render import render
+
+    (tmp_path / "images").mkdir()
+    (tmp_path / "images/a.png").write_bytes(b"x")
+    image = {"page": 1, "file": "images/a.png", "label": None, "text": ""}
+    image["description"] = "A chart."
+    page = {
+        "number": 1, "text": "", "markdown": None, "blocks": [], "width": None, "height": None
+    }
+    result = {"pages": [page], "tables": [], "images": [image]}
+    [found] = [a for a in render(result, "structured", "png", tmp_path) if a["kind"] == "images"]
+    assert found["description"] == "A chart." and "label" not in found
+    assert "A chart." in (tmp_path / "document.json").read_text()

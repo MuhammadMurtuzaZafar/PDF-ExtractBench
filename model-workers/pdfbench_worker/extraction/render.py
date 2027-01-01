@@ -83,7 +83,7 @@ def render(result: dict, mode: str, image_format: str, folder: Path) -> list[dic
             add(name, "tables", "csv", page=table["page"])
     for image in result["images"]:
         format_ = "png" if image["file"].endswith(".png") else image_format
-        found = {k: image[k] for k in ("label", "text") if image.get(k)}
+        found = {k: image[k] for k in ("label", "text", "description") if image.get(k)}
         add(image["file"], "images", format_, page=image["page"], **found)
     return artifacts
 

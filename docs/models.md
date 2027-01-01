@@ -11,6 +11,7 @@ All of these run on an ordinary CPU. The site shows which are ready on the serve
 | [RapidOCR](https://github.com/RapidAI/RapidOCR) | `rapidocr` | yes |  | yes |  |  | yes |  | About 30 MB, bundled |
 | [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) | `light` | yes |  | yes |  |  | yes |  | Language data installed with the engine |
 | [Docling](https://github.com/docling-project/docling) | `docling` | yes | yes | yes | yes |  | yes | yes | About 550 MB, downloaded once at setup |
+| [Docling + Qwen3-VL](https://github.com/docling-project/docling) | `docling` |  |  |  |  |  |  | yes | About 4.8 GB, downloaded once at setup |
 | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) | `paddle` | yes |  | yes |  |  | yes |  | About 135 MB, downloaded once at setup |
 
 "Everything" returns text, tables, images and page layout in one run.
@@ -21,7 +22,9 @@ PyMuPDF, pdfplumber and PDFium read only text that is stored in the PDF. They mi
 
 Tesseract, RapidOCR, PaddleOCR, Marker and Docling read words inside images and diagrams. Docling with "Everything" also saves each picture as a file, with the words found in it and its kind, such as flow chart or bar chart.
 
-None of them explains what a diagram means or follows its arrows. That takes a large vision model, which is too slow on a CPU.
+"Docling + Qwen3-VL" also describes each picture in a sentence or two. It needs about 6 GB of RAM, and on the machine below it took 5 to 8 seconds for each picture. A PDF with many pictures can reach `MODEL_TIMEOUT_SECONDS` on a slow server. Pictures smaller than 50 points in both directions are not described.
+
+The descriptions can be wrong. SmolVLM 256M and Qwen3.5 0.8B were tried first and misread the bar chart in `examples/sample-diagrams.pdf`. Qwen3-VL 2B got its three numbers right, but that is one chart, not proof.
 
 ## Install more models
 
@@ -46,6 +49,12 @@ docker compose up -d
 ```
 
 The download step runs each model on a sample PDF, so a model that reports "ready" really works on your machine. It is the only step with internet access. Benchmarks run offline and never download anything.
+
+The name `docling` downloads Docling only. Add image descriptions by naming that model:
+
+```bash
+docker compose run --rm model-setup docling-vision
+```
 
 Docling adds about 6 GB to the worker image and PaddleOCR about 1 GB. Marker, Tesseract and RapidOCR are small.
 
@@ -74,6 +83,7 @@ Docling, Marker and PaddleOCR can use an NVIDIA GPU. That path, and the GPU and 
 - **RapidOCR**: Apache-2.0.
 - **Tesseract OCR**: Apache-2.0.
 - **Docling**: MIT.
+- **Docling + Qwen3-VL**: MIT code, Apache-2.0 weights.
 - **PaddleOCR**: Apache-2.0.
 
 ## Add a model

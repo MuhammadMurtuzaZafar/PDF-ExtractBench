@@ -1,5 +1,7 @@
 # Deploy the frontend to Vercel
 
+Free servers for the backend are listed in [deploy-free.md](deploy-free.md).
+
 Only the frontend runs on Vercel. Models need more time, memory and disk than Vercel Functions offer, so the API and the workers run elsewhere. Set those up first: [deploy-worker.md](deploy-worker.md).
 
 1. In Vercel, import the repository.

@@ -97,7 +97,49 @@ class Docling(Adapter):
             result.images.append({
                 "page": number, "file": name,
                 "label": label.replace("_", " ") if label else None, "text": "\n".join(words),
+                "description": self.describe(picture, image),
             })
+
+    def describe(self, picture, image) -> str | None:
+        return None
+
+
+class DoclingVision(Docling):
+    """Docling, and a small vision model that describes each picture Docling finds."""
+
+    id = "docling-vision"
+    repo = "Qwen/Qwen3-VL-2B-Instruct"
+    revision = "89644892e4d85e24eaac8bacfd4f463576704203"
+    prompt = "Describe this image in one or two sentences. Say only what is visible."
+    icon_size = 50  # PDF points, width and height. Icons are not worth the seconds each one takes.
+
+    def load(self, ctx):
+        import torch
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+
+        super().load(ctx)
+        source = {"pretrained_model_name_or_path": self.repo, "revision": self.revision}
+        self.processor = AutoProcessor.from_pretrained(**source)
+        model = AutoModelForImageTextToText.from_pretrained(**source, dtype=torch.bfloat16)
+        self.vision = model.to("cuda" if ctx.device == "gpu" else "cpu").eval()
+
+    def describe(self, picture, image):
+        import torch
+
+        box = picture.prov[0].bbox
+        if max(box.width, box.height) < self.icon_size:
+            return None
+        image = image.convert("RGB")
+        image.thumbnail((768, 768))
+        content = [{"type": "image", "image": image}, {"type": "text", "text": self.prompt}]
+        inputs = self.processor.apply_chat_template(
+            [{"role": "user", "content": content}],
+            add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors="pt",
+        ).to(self.vision.device)
+        with torch.inference_mode():
+            output = self.vision.generate(**inputs, max_new_tokens=120, do_sample=False)
+        answer = output[0, inputs["input_ids"].shape[1]:]
+        return self.processor.decode(answer, skip_special_tokens=True).strip() or None
 
 
 class Marker(Adapter):
